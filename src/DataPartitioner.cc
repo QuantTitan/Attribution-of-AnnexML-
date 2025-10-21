@@ -200,9 +200,9 @@ void get_positives(
   }
   if (verbose > 0) {
     fprintf(stderr, "Top idx_len_vec -> ");
-    for (size_t i = 0; i < std::min(10LU, idx_len_vec.size()); ++i) { fprintf(stderr, "%lu, ", idx_len_vec[i]); }
+    for (size_t i = 0; i < std::min(10LLU, idx_len_vec.size()); ++i) { fprintf(stderr, "%llu, ", idx_len_vec[i]); }
     fprintf(stderr, "\n");
-    fprintf(stderr, "thresh: %lu, idx: %lu (in %d)\n", thresh, thresh_idx, max_lid);
+    fprintf(stderr, "thresh: %llu, idx: %llu (in %d)\n", thresh, thresh_idx, max_lid);
   }
 
   std::vector<std::pair<size_t, float> > score_vec;
@@ -210,7 +210,7 @@ void get_positives(
 
   pos_vec->resize(r_labels_vec.size());
   for (size_t i = 0; i < r_labels_vec.size(); ++i) {
-    if (verbose > 0 && i % 1000 == 0) { fprintf(stderr, "\rsearch knn: %luK", i / 1000); }
+    if (verbose > 0 && i % 1000 == 0) { fprintf(stderr, "\rsearch knn: %lluK", i / 1000); }
     score_map.clear();
 
     for (size_t l = 0; l < r_labels_vec[i].size(); ++l) {
@@ -289,7 +289,7 @@ float DataPartitioner::RunKmeans(const std::vector<std::vector<std::pair<int, fl
                                      size_t K, size_t max_iter, int seed, int verbose) {
 
   if (verbose > 0) {
-    fprintf(stderr, "#data: %lu, K: %lu, max_iter: %lu, seed: %d\n", data_vec.size(), K, max_iter, seed);
+    fprintf(stderr, "#data: %llu, K: %llu, max_iter: %llu, seed: %d\n", data_vec.size(), K, max_iter, seed);
   }
 
   std::mt19937 rnd_gen(seed);
@@ -340,7 +340,7 @@ float DataPartitioner::RunKmeans(const std::vector<std::vector<std::pair<int, fl
     obj_value /= data_vec.size();
 
     if (verbose > 0) {
-      fprintf(stderr, "\rIter: %lu, ObjectiveValue: %.6f", iter+1, obj_value);
+      fprintf(stderr, "\rIter: %llu, ObjectiveValue: %.6f", iter+1, obj_value);
     }
 
     // clear cvec
@@ -378,7 +378,7 @@ float DataPartitioner::RunKmeans(const std::vector<std::vector<std::pair<int, fl
   }
 
   if (verbose > 0) {
-    fprintf(stderr, "\rPartitioning done! (Iter: %lu, ObjectiveValue: %.6f)\n", iter+1, prev_obj_value);
+    fprintf(stderr, "\rPartitioning done! (Iter: %llu, ObjectiveValue: %.6f)\n", iter+1, prev_obj_value);
   }
 
   return prev_obj_value;
@@ -392,7 +392,7 @@ float DataPartitioner::RunPairwise(const std::vector<std::vector<std::pair<int, 
                                        float eta0, float lambda, float gamma,
                                        int seed, int verbose) {
   if (verbose > 0) {
-    fprintf(stderr, "#data: %lu, K: %lu, max_iter: %lu, seed: %d\n", data_vec.size(), K, max_iter, seed);
+    fprintf(stderr, "#data: %llu, K: %llu, max_iter: %llu, seed: %d\n", data_vec.size(), K, max_iter, seed);
   }
 
   size_t cost_per_sample = 5000;
@@ -436,7 +436,7 @@ float DataPartitioner::RunPairwise(const std::vector<std::vector<std::pair<int, 
   size_t pair_num = 0;
   for (size_t i = 0; i < pos_vec.size(); ++i) { pair_num += pos_vec[i].size(); }
   if (verbose > 0) {
-    fprintf(stderr, "pair_num: %lu (%.2f%%)\n", pair_num, 100.0 * pair_num / num_nn / labels_vec.size());
+    fprintf(stderr, "pair_num: %llu (%.2f%%)\n", pair_num, 100.0 * pair_num / num_nn / labels_vec.size());
   }
 
   std::vector<size_t> cluster_vec(data_vec.size());
@@ -454,7 +454,7 @@ float DataPartitioner::RunPairwise(const std::vector<std::vector<std::pair<int, 
     }
 
     float obj_value = 1.0f * num_correct / num_pair;
-    if (verbose > 0) { fprintf(stderr, "\rIter: %lu, ObjectiveValue: %.6f", iter+1, obj_value); }
+    if (verbose > 0) { fprintf(stderr, "\rIter: %llu, ObjectiveValue: %.6f", iter+1, obj_value); }
 
     prev_obj_value = obj_value;
   }
@@ -475,8 +475,8 @@ float DataPartitioner::RunPairwise(const std::vector<std::vector<std::pair<int, 
   }
 
   if (verbose > 0) {
-    fprintf(stderr, "\rPartitioning done! (Iter: %lu, ObjectiveValue: %.6f)\n", iter+1, prev_obj_value);
-    fprintf(stderr, "nnz: %lu (in %lu, %.4f%%)\n", nnz, num_all_coef, 100.0f * nnz / num_all_coef);
+    fprintf(stderr, "\rPartitioning done! (Iter: %llu, ObjectiveValue: %.6f)\n", iter+1, prev_obj_value);
+    fprintf(stderr, "nnz: %llu (in %llu, %.4f%%)\n", nnz, num_all_coef, 100.0f * nnz / num_all_coef);
   }
 
   return prev_obj_value;

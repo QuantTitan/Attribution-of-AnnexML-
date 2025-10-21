@@ -23,10 +23,19 @@
 #include <cstdlib>
 #include <random>
 #include <unordered_map>
+#include <immintrin.h>
 
 #include "Utils.h"
 #include "Reindexer.h"
 #include "vectorize.h"
+
+#ifdef _WIN32
+#include <malloc.h>
+static inline int posix_memalign(void **memptr, size_t alignment, size_t size) {
+    *memptr = _aligned_malloc(size, alignment);
+    return (*memptr == NULL) ? -1 : 0;
+}
+#endif
 
 namespace {
 

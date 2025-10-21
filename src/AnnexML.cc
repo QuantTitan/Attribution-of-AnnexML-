@@ -160,9 +160,9 @@ int AnnexML::Train() {
   if (ret != 1) { fprintf(stderr, "Data load error!: '%s'\n", param_.train_file().c_str()); return -1; }
 
   size_t num_data = data_vec.size();
-  fprintf(stderr, "Load Train Data: #data=%lu #feature=%d #label=%d\n", num_data, max_fid, max_lid);
+  fprintf(stderr, "Load Train Data: #data=%llu #feature=%d #label=%d\n", num_data, max_fid, max_lid);
 
-  size_t num_cluster = std::max(data_vec.size() / 6000, 1LU);
+  size_t num_cluster = std::max(data_vec.size() / 6000, 1LLU);
   size_t num_learner = param_.num_learner();
 
   std::mt19937 rnd_gen(param_.seed());
@@ -202,9 +202,9 @@ int AnnexML::Train() {
       }
     }
 
-    fprintf(stderr, "Learner: %2lu (#data=%lu)", i, data_vec.size());
+    fprintf(stderr, "Learner: %2llu (#data=%llu)", i, data_vec.size());
     for (size_t j = 0; j < total_prec_vec.size(); ++j) {
-      fprintf(stderr, ", P@%lu: %.4f", j+1, total_prec_vec[j] / data_vec.size());
+      fprintf(stderr, ", P@%llu: %.4f", j+1, total_prec_vec[j] / data_vec.size());
     }
     fprintf(stderr, "\n");
   }
@@ -246,7 +246,7 @@ int AnnexML::Predict() const {
   if (ret != 1) { fprintf(stderr, "Fail to open predict_file: '%s'\n", param_.predict_file().c_str()); return -1; }
 
   size_t num_data = data_vec.size();
-  fprintf(stderr, "Load Predict Data: #data=%lu #feature=%d #label=%d\n", num_data, max_fid, max_lid);
+  fprintf(stderr, "Load Predict Data: #data=%llu #feature=%d #label=%d\n", num_data, max_fid, max_lid);
 
   DataPartitioner().NormalizeData(&data_vec);
 
@@ -341,7 +341,7 @@ int AnnexML::Predict() const {
 
   double elapsed = Utils::GetTimeOfDaySec() - start;
   double elapsed_per_sample = 1000.0 * elapsed / num_data;
-  fprintf(stderr, "Elapsed: %.4f sec, %.4f msec/sample (* %lu threads = %.4f msec/sample)\n", elapsed, elapsed_per_sample, num_thread, num_thread * elapsed_per_sample);
+  fprintf(stderr, "Elapsed: %.4f sec, %.4f msec/sample (* %llu threads = %.4f msec/sample)\n", elapsed, elapsed_per_sample, num_thread, num_thread * elapsed_per_sample);
   fprintf(stderr, "Partitioning: %.4f sec, Embedding: %.4f sec, Aggregating: %.4f sec\n", c_elapsed, e_elapsed, a_elapsed);
 
 
@@ -382,7 +382,7 @@ int AnnexML::LearnPartitioning(const std::vector<std::vector<std::pair<int, floa
 
   size_t num_done_task = 0;
   if (verbose == 0) {
-    fprintf(stderr, "\rPartitioning progress: %6.2f%% (#task=%lu/%lu)", 0.0f, num_done_task, num_learner);
+    fprintf(stderr, "\rPartitioning progress: %6.2f%% (#task=%llu/%llu)", 0.0f, num_done_task, num_learner);
   }
 
   std::vector<DataPartitioner> c_vec(num_learner);
@@ -403,7 +403,7 @@ int AnnexML::LearnPartitioning(const std::vector<std::vector<std::pair<int, floa
       omp_set_lock(&lock);
       ++num_done_task;
       float progress = 100.0f * num_done_task / num_learner;
-      fprintf(stderr, "\rPartitioning progress: %6.2f%% (#task=%lu/%lu)", progress, num_done_task, num_learner);
+      fprintf(stderr, "\rPartitioning progress: %6.2f%% (#task=%llu/%llu)", progress, num_done_task, num_learner);
       omp_unset_lock(&lock);
     }
   }
@@ -455,7 +455,7 @@ int AnnexML::LearnEmbedding(const std::vector<std::vector<std::pair<int, float> 
 
   size_t num_done_task = 0;
   if (verbose == 0) {
-    fprintf(stderr, "\rEmbedding progress: %6.2f%% (#task=%lu/%lu)", 0.0f, num_done_task, etask_vec.size());
+    fprintf(stderr, "\rEmbedding progress: %6.2f%% (#task=%llu/%llu)", 0.0f, num_done_task, etask_vec.size());
   }
 
 #pragma omp parallel for schedule(dynamic)
@@ -472,7 +472,7 @@ int AnnexML::LearnEmbedding(const std::vector<std::vector<std::pair<int, float> 
       omp_set_lock(&lock);
       ++num_done_task;
       float progress = 100.0f * num_done_task / etask_vec.size();
-      fprintf(stderr, "\rEmbedding progress: %6.2f%% (#task=%lu/%lu)", progress, num_done_task, etask_vec.size());
+      fprintf(stderr, "\rEmbedding progress: %6.2f%% (#task=%llu/%llu)", progress, num_done_task, etask_vec.size());
       omp_unset_lock(&lock);
     }
   }
